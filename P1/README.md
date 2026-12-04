@@ -6,11 +6,10 @@ Read **DESIGN.md** first for the architecture and reasoning.
 ## Run
 
 ```bash
-./verify.sh                           # runs everything below in order (--hot and --chaos for the long checks)
+& "$env:LOCALAPPDATA\Programs\Git\bin\bash.exe" verify.sh                           # runs everything below in order (--hot and --chaos for the long checks)
 
 docker compose up -d --build          # db, payment mock, api1, api2, nginx on :8080
 pip install -r requirements.txt       # for the harness and tests on the host
-& "$env:LOCALAPPDATA\Programs\Git\bin\bash.exe" verify.sh                           # runs everything below in order (--hot, --chaos for the long ones)
 python -m harness.seed                # 5 warehouses, 200 stores, 50 SKUs, ~1,200 units
 python -m harness.load                # 5,000 concurrent checkouts + ~10% concurrent duplicates + 500-key replay
 python -m harness.invariants          # stock identity, safety stock, ledger == counters, money vs provider

@@ -3,15 +3,20 @@
 Writes harness/out/seed.json (expected initial totals) for the invariant checker."""
 import argparse, asyncio, json, os, random
 import asyncpg
+import httpx
 
 DSN = os.getenv("DATABASE_URL", "postgresql://inv:inv@localhost:5432/inv")
-
+PAY = os.getenv("PAYMENT_URL", "http://localhost:9000")
 
 async def seed(conn, units=1200, n_skus=50, hot_skus=0, hot_shards=1, hot_units=0, rnd_seed=42, reset=True):
     rnd = random.Random(rnd_seed)
     if reset:
         await conn.execute("TRUNCATE shipment_lines, shipments, orders, holds, reservations, idempotency, "
                            "stock_shard, skus, nodes RESTART IDENTITY CASCADE")
+        try:
+            httpx.post(f"{PAY}/admin/reset", timeout=5)   # provider must forget charges for orders we just deleted
+        except Exception as e:
+            print("warning: could not reset payment mock:", e)
     nodes = [(f"W{i}", "warehouse", 12.97 + rnd.uniform(-1.2, 1.2), 77.59 + rnd.uniform(-1.2, 1.2)) for i in range(1, 6)]
     nodes += [(f"S{i}", "store", 12.97 + rnd.uniform(-0.5, 0.5), 77.59 + rnd.uniform(-0.5, 0.5)) for i in range(1, 201)]
     await conn.executemany("INSERT INTO nodes VALUES($1,$2,$3,$4)", nodes)

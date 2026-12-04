@@ -58,3 +58,8 @@ async def refund(key: str):
 @app.get("/admin/charges")
 async def admin():
     return {k: v["status"] for k, v in state.items()}
+
+@app.post("/admin/reset")
+async def reset():
+    state.clear()
+    return {"ok": True}

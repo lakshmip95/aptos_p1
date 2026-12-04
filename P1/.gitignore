@@ -1,0 +1,4 @@
+__pycache__/
+*.pyc
+harness/out/
+.pytest_cache/
